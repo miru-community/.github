@@ -8,9 +8,9 @@
 
 | 仓库 | 说明 |
 | --- | --- |
-| [miru-app](https://github.com/miru-2-0/miru-app) | 主应用（Flutter / Dart） |
-| [repo](https://github.com/miru-2-0/repo) | 扩展仓库：扩展脚本与 `index.json` |
-| [.github](https://github.com/miru-2-0/.github) | 组织资料与社区健康文件 |
+| [miru-app](https://github.com/miru-community/miru-app) | 主应用（Flutter / Dart） |
+| [repo](https://github.com/miru-community/repo) | 扩展仓库：扩展脚本与 `index.json` |
+| [.github](https://github.com/miru-community/.github) | 组织资料与社区健康文件 |
 
 ## 功能特性
 
@@ -21,7 +21,7 @@
 
 ## 下载
 
-前往 [miru-app Releases](https://github.com/miru-2-0/miru-app/releases) 下载各平台产物：
+前往 [miru-app Releases](https://github.com/miru-community/miru-app/releases) 下载各平台产物：
 
 - Windows：`miru-windows-x64.zip`
 - Android：`miru-android-*.apk`
@@ -31,15 +31,15 @@
 
 ## 参与贡献
 
-欢迎任何形式的贡献——修 Bug、加功能、优化界面、完善文档、编写扩展脚本都可以。请先阅读 [miru-app 的贡献指南](https://github.com/miru-2-0/miru-app/blob/master/CONTRIBUTING.md)。
+欢迎任何形式的贡献——修 Bug、加功能、优化界面、完善文档、编写扩展脚本都可以。请先阅读 [miru-app 的贡献指南](https://github.com/miru-community/miru-app/blob/master/CONTRIBUTING.md)。
 
 ## 开源协议
 
-- 主应用 [miru-app](https://github.com/miru-2-0/miru-app)：**GPL-3.0**
-- 扩展仓库 [repo](https://github.com/miru-2-0/repo)：**MIT**
+- 主应用 [miru-app](https://github.com/miru-community/miru-app)：**GPL-3.0**
+- 扩展仓库 [repo](https://github.com/miru-community/repo)：**MIT**
 
 ---
 
 ### English
 
-Miru is a free, open-source cross-platform media player built with Flutter, using JavaScript extensions to parse third-party streaming sites. This is a community-maintained fork of [miru-project/miru-app](https://github.com/miru-project/miru-app) (GPL-3.0). See the [miru-app repository](https://github.com/miru-2-0/miru-app) for downloads and contribution guidelines.
+Miru is a free, open-source cross-platform media player built with Flutter, using JavaScript extensions to parse third-party streaming sites. This is a community-maintained fork of [miru-project/miru-app](https://github.com/miru-project/miru-app) (GPL-3.0). See the [miru-app repository](https://github.com/miru-community/miru-app) for downloads and contribution guidelines.
