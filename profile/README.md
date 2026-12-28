@@ -10,7 +10,12 @@
 | --- | --- |
 | [miru-app](https://github.com/miru-community/miru-app) | 主应用（Flutter / Dart） |
 | [repo](https://github.com/miru-community/repo) | 扩展仓库：扩展脚本与 `index.json` |
-| [.github](https://github.com/miru-community/.github) | 组织资料与社区健康文件 |
+| [.github](https://github.com/miru-community/.github) | 组织资料、文档与项目网站 |
+
+## 文档与网站
+
+- **项目网站**：<https://miru-community.github.io/.github/>
+- **文档目录**：[docs/](https://github.com/miru-community/.github/tree/main/docs) —— 快速开始、扩展系统、播放器、开发指南、常见问题、参与贡献与免责声明
 
 ## 功能特性
 

@@ -1,0 +1,10 @@
+# IDE / 系统文件
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 本地临时文件
+*.log
+*.tmp

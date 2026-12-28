@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Miru — 跨平台影视聚合播放器</title>
+    <meta
+      name="description"
+      content="Miru 是一个基于 Flutter 的跨平台影视聚合播放器。通过 JavaScript 扩展解析影视站点，支持 Android、iOS、Windows、macOS 与 Linux。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FEF7FF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="Miru — 跨平台影视聚合播放器" />
+    <meta
+      property="og:description"
+      content="基于 Flutter 的开源影视聚合播放器，用 JavaScript 扩展连接你信任的影视来源。"
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="apple-touch-icon" href="assets/logo.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('miru-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var lang = params.get('lang');
+          var stored = localStorage.getItem('miru-lang');
+          var browserLang = (navigator.language || 'zh').toLowerCase();
+          if (lang !== 'zh' && lang !== 'en') {
+            lang = stored === 'en' || stored === 'zh' ? stored : browserLang.indexOf('zh') === 0 ? 'zh' : 'en';
+          }
+          document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+        } catch (e) {}
+      })();
+    </script>
+    <script src="main.js" defer></script>
+  </head>
+  <body id="top">
+    <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="i-puzzle" viewBox="0 0 24 24">
+        <path d="M10.5 4.5a1.5 1.5 0 0 1 3 0V6H17a2 2 0 0 1 2 2v3.5h-1.5a1.5 1.5 0 0 0 0 3H19V18a2 2 0 0 1-2 2h-3.5v-1.5a1.5 1.5 0 0 0-3 0V20H7a2 2 0 0 1-2-2v-3.5h1.5a1.5 1.5 0 0 0 0-3H5V8a2 2 0 0 1 2-2h3.5z" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M10 8.4l5.6 3.6L10 15.6z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-next" viewBox="0 0 24 24">
+        <path d="M6.5 6l8 6-8 6z" fill="currentColor" stroke="none" />
+        <path d="M17.5 6v12" />
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24">
+        <rect x="3" y="4.5" width="18" height="12" rx="2" />
+        <path d="M8 20.5h8M12 16.5v4" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="M16 16l4.5 4.5" />
+      </symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24">
+        <path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.4-.9 2.4-2.1 0-.8-.4-1.3-.4-2 0-1 .8-1.7 2-1.7h1.7A3.3 3.3 0 0 0 21 11.9C21 6.9 17 3 12 3z" />
+        <circle cx="7.8" cy="11.5" r="1" fill="currentColor" stroke="none" />
+        <circle cx="10.3" cy="7.8" r="1" fill="currentColor" stroke="none" />
+        <circle cx="14.8" cy="7.8" r="1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 4v11m0 0l-4.2-4.2M12 15l4.2-4.2M5 20h14" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m0 0l-5.2-5.2M19 12l-5.2 5.2" />
+      </symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24">
+        <path d="M6.5 3h8L18 6.5V21H6.5z" />
+        <path d="M14 3v4h4M9 11h6M9 14.5h6M9 18h3.5" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8.5" y="8.5" width="10.5" height="11.5" rx="2" />
+        <path d="M5.5 15.5V6a2 2 0 0 1 2-2h7.5" />
+      </symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24">
+        <path d="M13 2.5L5 13.5h5.5L10 21.5l8-11h-5.5z" />
+      </symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24">
+        <path d="M4 10v4h3.5l4.5 3.8V6.2L7.5 10z" />
+        <path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+      </symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24">
+        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M5 7h14M5 12h14M5 17h14" />
+      </symbol>
+      <symbol id="i-fullscreen" viewBox="0 0 24 24">
+        <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.2-7 9.8-4.1-1.6-7-5.4-7-9.8V5.8z" />
+        <path d="M9 12l2.2 2.2L15.2 10" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="M8.5 8L4.5 12l4 4M15.5 8l4 4-4 4M13.5 5l-3 14" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.2" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24">
+        <path d="M19 12H5m0 0l5.2-5.2M5 12l5.2 5.2" />
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <circle cx="12" cy="5.5" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="18.5" r="1.4" fill="currentColor" stroke="none" />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#main" data-i18n="skip">跳到主要内容</a>
+
+    <header class="top-app-bar" id="app-bar">
+      <div class="container app-bar-inner">
+        <a class="brand" href="#top" aria-label="Miru 首页" data-i18n-aria-label="brand.home">
+          <img src="assets/logo.png" alt="" width="34" height="34" />
+          <span>Miru</span>
+        </a>
+
+        <nav class="nav" id="site-nav" aria-label="主导航" data-i18n-aria-label="nav.label">
+          <a href="#features" data-i18n="nav.features">特性</a>
+          <a href="#player" data-i18n="nav.player">播放体验</a>
+          <a href="#download" data-i18n="nav.download">下载</a>
+          <a href="#extensions" data-i18n="nav.extensions">扩展</a>
+          <a href="#docs" data-i18n="nav.docs">文档</a>
+        </nav>
+
+        <div class="app-bar-actions">
+          <button
+            class="btn tonal-btn compact lang-btn"
+            id="lang-toggle"
+            type="button"
+            aria-label="切换语言为 English"
+            title="切换语言为 English"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#i-globe" /></svg>
+            <span data-i18n="lang.label">EN</span>
+          </button>
+          <button
+            class="btn tonal-btn compact theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="切换深色 / 浅色主题"
+            title="切换深色 / 浅色主题"
+          >
+            <svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <span id="theme-label">深色</span>
+          </button>
+          <a
+            class="btn tonal-btn compact github-link"
+            href="https://github.com/miru-community"
+            target="_blank"
+            rel="noopener"
+            >GitHub</a
+          >
+          <button
+            class="icon-btn nav-toggle"
+            id="nav-toggle"
+            type="button"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            <svg class="ico ico-menu" aria-hidden="true"><use href="#i-menu" /></svg>
+            <svg class="ico ico-close" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="chip hero-chip">
+              <svg class="ico" aria-hidden="true"><use href="#i-spark" /></svg>
+              <span data-i18n="hero.chip">开源 · 跨平台 · 影视聚合播放器</span>
+            </span>
+            <h1 data-i18n-html="hero.title">
+              把想看的，<br /><span class="accent">都聚在一起。</span>
+            </h1>
+            <p class="body-large" data-i18n="hero.lead">
+              Miru 是一个基于 Flutter 的跨平台影视聚合播放器。通过 JavaScript
+              扩展脚本解析你信任的影视站点，在一处完成搜索、收藏与观看。
+            </p>
+            <div class="actions">
+              <a
+                class="btn filled-btn"
+                href="https://github.com/miru-community/miru-app/releases/latest"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg class="ico" aria-hidden="true"><use href="#i-download" /></svg>
+                <span data-i18n="hero.download">下载最新版</span>
+              </a>
+              <a class="btn outlined-btn" href="#docs">
+                <span data-i18n="hero.docs">阅读文档</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+            </div>
+            <dl class="stat-row">
+              <div>
+                <dt data-i18n="hero.statPlatforms">平台覆盖</dt>
+                <dd>5</dd>
+              </div>
+              <div>
+                <dt data-i18n="hero.statExtensions">扩展机制</dt>
+                <dd>JS</dd>
+              </div>
+              <div>
+                <dt data-i18n="hero.statLicense">开放源代码</dt>
+                <dd>GPL-3.0</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-figure" aria-hidden="true">
+            <div class="player-card">
+              <div class="pc-top">
+                <span class="icon-btn ghost"><svg class="ico"><use href="#i-back" /></svg></span>
+                <div class="pc-title">
+                  <strong data-i18n="mock.title">示例影片</strong>
+                  <span class="pc-episode" data-i18n="mock.episode">第 01 集</span>
+                </div>
+                <span class="icon-btn ghost"><svg class="ico"><use href="#i-more" /></svg></span>
+              </div>
+
+              <div class="pc-screen">
+                <div class="pc-hud">
+                  <span class="pc-hud-icon"><svg class="ico"><use href="#i-bolt" /></svg></span>
+                  <span><strong>2.0×</strong> <span data-i18n="mock.hold">长按倍速</span></span>
+                </div>
+                <div class="pc-play">
+                  <svg class="ico"><use href="#i-play" /></svg>
+                </div>
+              </div>
+
+              <div class="pc-slider">
+                <span class="pc-buffer"></span>
+                <span class="pc-progress"></span>
+                <i></i>
+              </div>
+              <div class="pc-times"><span>10:04</span><span>24:00</span></div>
+
+              <div class="pc-controls">
+                <span class="pc-fab"><svg class="ico"><use href="#i-play" /></svg></span>
+                <span class="icon-btn ghost"><svg class="ico"><use href="#i-next" /></svg></span>
+                <span class="spacer"></span>
+                <span class="pc-chip">1.5×</span>
+                <span class="icon-btn ghost"><svg class="ico"><use href="#i-scale" /></svg></span>
+                <span class="icon-btn ghost"><svg class="ico"><use href="#i-list" /></svg></span>
+                <span class="icon-btn ghost"><svg class="ico"><use href="#i-fullscreen" /></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow" data-i18n="features.eyebrow">核心特性</p>
+            <h2 data-i18n="features.title">轻量外壳，能力交给扩展</h2>
+            <p class="body-large" data-i18n="features.lead">
+              应用只做三件事：管理扩展、打理收藏、把视频播好。想看什么、从哪里看，由你选择的扩展决定。
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card feature-card">
+              <span class="icon-container tone-primary">
+                <svg class="ico" aria-hidden="true"><use href="#i-puzzle" /></svg>
+              </span>
+              <h3 data-i18n="features.ext.title">JavaScript 扩展</h3>
+              <p data-i18n="features.ext.body">
+                用 JavaScript 编写或安装扩展，覆盖列表、搜索、详情与播放解析四个阶段；QuickJS
+                在本地运行，脚本完全由你掌控。
+              </p>
+            </article>
+
+            <article class="card feature-card">
+              <span class="icon-container tone-secondary">
+                <svg class="ico" aria-hidden="true"><use href="#i-play" /></svg>
+              </span>
+              <h3 data-i18n="features.player.title">内置播放器</h3>
+              <p data-i18n="features.player.body">
+                基于 media_kit（libmpv / MSVPw），支持进度与缓冲显示、拖动手势、倍速、画面比例、选集面板与屏幕锁定。
+              </p>
+            </article>
+
+            <article class="card feature-card">
+              <span class="icon-container tone-tertiary">
+                <svg class="ico" aria-hidden="true"><use href="#i-monitor" /></svg>
+              </span>
+              <h3 data-i18n="features.platforms.title">五平台支持</h3>
+              <p data-i18n="features.platforms.body">
+                同一套 Flutter 代码覆盖 Android、iOS、Windows、macOS 与 Linux，桌面与移动端体验保持一致。
+              </p>
+            </article>
+
+            <article class="card feature-card">
+              <span class="icon-container tone-secondary">
+                <svg class="ico" aria-hidden="true"><use href="#i-search" /></svg>
+              </span>
+              <h3 data-i18n="features.search.title">搜索与收藏</h3>
+              <p data-i18n="features.search.body">
+                聚合各扩展的搜索结果，也可以只检索单个来源。喜欢的条目保存在本地，不同来源的同名条目互不干扰。
+              </p>
+            </article>
+
+            <article class="card feature-card">
+              <span class="icon-container tone-tertiary">
+                <svg class="ico" aria-hidden="true"><use href="#i-palette" /></svg>
+              </span>
+              <h3 data-i18n="features.theme.title">主题与动态配色</h3>
+              <p data-i18n="features.theme.body">
+                深色、浅色或跟随系统，并接入 Material You 动态取色，让界面颜色跟随壁纸与系统主题变化。
+              </p>
+            </article>
+
+            <article class="card feature-card">
+              <span class="icon-container tone-primary">
+                <svg class="ico" aria-hidden="true"><use href="#i-globe" /></svg>
+              </span>
+              <h3 data-i18n="features.i18n.title">双语界面</h3>
+              <p data-i18n="features.i18n.body">
+                完整支持简体中文与 English，可跟随系统或手动切换；设置、扩展管理与隐私说明一应俱全。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-tonal" id="player">
+        <div class="container player-grid">
+          <div class="player-copy">
+            <p class="eyebrow" data-i18n="player.eyebrow">播放体验</p>
+            <h2 data-i18n-html="player.title">
+              为全屏观看打磨的<br /><span class="accent">手势与 HUD</span>
+            </h2>
+            <p class="body-large" data-i18n="player.lead">
+              进入播放器自动横屏沉浸。单击呼出控制栏，双击暂停，长按临时加速；拖动进度、调节亮度与音量都有实时
+              HUD 反馈。
+            </p>
+
+            <div class="gesture-grid">
+              <div class="gesture">
+                <span class="chip" data-i18n="player.g.tap">单击</span>
+                <span data-i18n="player.g.tapDesc">呼出 / 隐藏控制栏</span>
+              </div>
+              <div class="gesture">
+                <span class="chip" data-i18n="player.g.doubleTap">双击</span>
+                <span data-i18n="player.g.doubleTapDesc">播放 / 暂停</span>
+              </div>
+              <div class="gesture">
+                <span class="chip" data-i18n="player.g.hold">长按</span>
+                <span data-i18n="player.g.holdDesc">临时 2.0× 倍速</span>
+              </div>
+              <div class="gesture">
+                <span class="chip" data-i18n="player.g.horizontal">左右拖动</span>
+                <span data-i18n="player.g.horizontalDesc">快退 / 快进预览</span>
+              </div>
+              <div class="gesture">
+                <span class="chip" data-i18n="player.g.vertical">上下拖动</span>
+                <span data-i18n="player.g.verticalDesc">左亮度 / 右音量</span>
+              </div>
+              <div class="gesture">
+                <span class="chip" data-i18n="player.g.wheel">滚轮</span>
+                <span data-i18n="player.g.wheelDesc">桌面端调节音量</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-side">
+            <div class="card hud-card" aria-hidden="true">
+              <div class="hud-row">
+                <span class="icon-container tone-secondary small">
+                  <svg class="ico"><use href="#i-next" /></svg>
+                </span>
+                <div class="hud-text">
+                  <strong>+00:15</strong>
+                  <span>12:36 / 24:00</span>
+                </div>
+              </div>
+              <div class="hud-row">
+                <span class="icon-container tone-primary small">
+                  <svg class="ico"><use href="#i-bolt" /></svg>
+                </span>
+                <div class="hud-text">
+                  <strong>2.0×</strong>
+                  <span data-i18n="player.hudHold">长按倍速</span>
+                </div>
+                <span class="chip hud-lock">
+                  <svg class="ico" aria-hidden="true"><use href="#i-lock" /></svg>
+                  <span data-i18n="player.hudLocked">已锁定</span>
+                </span>
+              </div>
+              <div class="hud-row">
+                <span class="icon-container tone-tertiary small">
+                  <svg class="ico"><use href="#i-volume" /></svg>
+                </span>
+                <div class="hud-volume">
+                  <div class="volume-track"><span></span><i></i></div>
+                  <span data-i18n="player.hudVolume">音量 64%</span>
+                </div>
+              </div>
+            </div>
+
+            <ul class="chip-list" aria-label="播放器功能" data-i18n-aria-label="player.chipList">
+              <li class="chip" data-i18n="player.chips.speed">倍速 0.5× – 3.0×</li>
+              <li class="chip" data-i18n="player.chips.ratio">画面比例 自动 / 裁剪 / 拉伸 / 4:3</li>
+              <li class="chip" data-i18n="player.chips.episodes">右侧选集面板</li>
+              <li class="chip" data-i18n="player.chips.autoNext">自动连播下一集</li>
+              <li class="chip" data-i18n="player.chips.details">视频详情与链接复制</li>
+              <li class="chip" data-i18n="player.chips.lock">屏幕锁定防误触</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="download">
+        <div class="container">
+          <div class="section-head center">
+            <p class="eyebrow" data-i18n="download.eyebrow">下载</p>
+            <h2 data-i18n="download.title">选择你的平台</h2>
+            <p class="body-large" data-i18n="download.lead">
+              所有产物由 GitHub Actions 从源码构建，发布在 miru-app 的 Releases 页面。
+            </p>
+          </div>
+
+          <div class="download-grid">
+            <a
+              class="card download-card"
+              href="https://github.com/miru-community/miru-app/releases/latest"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="platform-badge tone-primary">WIN</span>
+              <h3 data-i18n="download.windows.title">Windows</h3>
+              <code>miru-windows-x64.zip</code>
+              <p data-i18n="download.windows.body">解压后直接运行其中的可执行文件。</p>
+              <span class="text-link">
+                <span data-i18n="download.link">前往 Releases</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card download-card"
+              href="https://github.com/miru-community/miru-app/releases/latest"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="platform-badge tone-tertiary">APK</span>
+              <h3 data-i18n="download.android.title">Android</h3>
+              <code>miru-android-*.apk</code>
+              <p data-i18n="download.android.body">
+                按设备架构选择：arm64-v8a、armeabi-v7a 或 x86_64。
+              </p>
+              <span class="text-link">
+                <span data-i18n="download.link">前往 Releases</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card download-card"
+              href="https://github.com/miru-community/miru-app/releases/latest"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="platform-badge tone-secondary">MAC</span>
+              <h3 data-i18n="download.macos.title">macOS</h3>
+              <code>miru-macos.zip</code>
+              <p data-i18n="download.macos.body">解压后拖入「应用程序」文件夹。</p>
+              <span class="text-link">
+                <span data-i18n="download.link">前往 Releases</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card download-card"
+              href="https://github.com/miru-community/miru-app/releases/latest"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="platform-badge tone-primary">LNX</span>
+              <h3 data-i18n="download.linux.title">Linux</h3>
+              <code>miru-linux-x64.tar.gz</code>
+              <p data-i18n="download.linux.body">解压后运行其中的可执行文件。</p>
+              <span class="text-link">
+                <span data-i18n="download.link">前往 Releases</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card download-card"
+              href="https://github.com/miru-community/miru-app/releases/latest"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="platform-badge tone-secondary">iOS</span>
+              <h3 data-i18n="download.ios.title">iOS</h3>
+              <code>miru-ios.zip</code>
+              <p data-i18n="download.ios.body">未签名包，需要自行签名后安装。</p>
+              <span class="text-link">
+                <span data-i18n="download.link">前往 Releases</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+          </div>
+
+          <p class="section-note" data-i18n-html="download.note">
+            需要旧版本或查看每个平台的具体产物？前往
+            <a href="https://github.com/miru-community/miru-app/releases" target="_blank" rel="noopener"
+              >GitHub Releases</a
+            >。Web 平台不受支持。
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-tonal" id="extensions">
+        <div class="container extensions-grid">
+          <div class="extensions-copy">
+            <p class="eyebrow" data-i18n="extensions.eyebrow">扩展生态</p>
+            <h2 data-i18n-html="extensions.title">
+              用 JavaScript 扩展<br /><span class="accent">你的影视来源</span>
+            </h2>
+            <p class="body-large" data-i18n="extensions.lead">
+              扩展是一段可在 QuickJS 中运行的 JavaScript
+              脚本，负责从第三方站点提取列表、详情与播放地址。安装、更新和导入都在应用内完成。
+            </p>
+
+            <ul class="check-list">
+              <li>
+                <span class="check-icon"><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg></span>
+                <span data-i18n="extensions.check1">内置官方扩展仓库，安装后即可浏览与检索</span>
+              </li>
+              <li>
+                <span class="check-icon"><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg></span>
+                <span data-i18n-html="extensions.check2"
+                  >支持导入自定义扩展仓库或本地 <code>.js</code> 脚本</span
+                >
+              </li>
+              <li>
+                <span class="check-icon"><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg></span>
+                <span data-i18n-html="extensions.check3"
+                  >统一的 <code>==MiruExtension==</code> 元数据与 <code>Extension</code> 契约</span
+                >
+              </li>
+              <li>
+                <span class="check-icon"><svg class="ico" aria-hidden="true"><use href="#i-check" /></svg></span>
+                <span data-i18n="extensions.check4">扩展独立更新，主应用保持轻量</span>
+              </li>
+            </ul>
+
+            <div class="actions">
+              <a
+                class="btn filled-btn"
+                href="https://miru-community.github.io/repo/"
+                target="_blank"
+                rel="noopener"
+              >
+                <span data-i18n="extensions.browse">浏览扩展仓库</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+              <a
+                class="btn outlined-btn"
+                href="https://github.com/miru-community/.github/blob/main/docs/extensions.md"
+                target="_blank"
+                rel="noopener"
+                data-i18n="extensions.contract"
+                >扩展开发契约</a
+              >
+            </div>
+          </div>
+
+          <div class="card repo-panel">
+            <div class="repo-panel-head">
+              <span class="icon-container tone-secondary small">
+                <svg class="ico" aria-hidden="true"><use href="#i-puzzle" /></svg>
+              </span>
+              <span class="repo-panel-title" data-i18n="extensions.repoTitle">官方扩展源</span>
+            </div>
+
+            <div class="repo-row">
+              <span class="repo-label">index.json</span>
+              <code id="repo-index-url">https://miru-community.github.io/repo/index.json</code>
+              <button
+                class="btn tonal-btn compact copy-btn"
+                type="button"
+                data-copy-target="repo-index-url"
+                aria-label="复制官方扩展源地址"
+              >
+                <svg class="ico" aria-hidden="true"><use href="#i-copy" /></svg>
+                <span data-i18n="copy.button">复制</span>
+              </button>
+            </div>
+
+            <div class="repo-meta">
+              <div>
+                <span data-i18n="extensions.browsePage">浏览页</span>
+                <a href="https://miru-community.github.io/repo/" target="_blank" rel="noopener"
+                  >miru-community.github.io/repo ↗</a
+                >
+              </div>
+              <div>
+                <span data-i18n="extensions.scriptRepo">脚本仓库</span>
+                <a href="https://github.com/miru-community/repo" target="_blank" rel="noopener"
+                  >github.com/miru-community/repo ↗</a
+                >
+              </div>
+            </div>
+
+            <pre class="code-block"><code><span class="c">// ==MiruExtension==</span>
+<span class="c">// @name        My Site</span>
+<span class="c">// @version     v0.0.1</span>
+<span class="c">// @package     mysite.com</span>
+<span class="c">// @webSite     https://example.com</span>
+<span class="c">// ==/MiruExtension==</span>
+
+export default class extends Extension {
+  async latest(page) { <span data-i18n="code.latest">/* 列表 */</span> }
+  async search(kw, page, filter) { <span data-i18n="code.search">/* 搜索 */</span> }
+  async detail(id) { <span data-i18n="code.detail">/* 详情与分集 */</span> }
+  async watch(url) { <span data-i18n="code.watch">/* 播放地址 */</span> }
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="docs">
+        <div class="container">
+          <div class="section-head center">
+            <p class="eyebrow" data-i18n="docs.eyebrow">文档</p>
+            <h2 data-i18n="docs.title">从安装到扩展开发</h2>
+            <p class="body-large" data-i18n-html="docs.lead">
+              文档与项目代码一起维护在 .github 仓库的 <code>docs/</code> 目录中。
+            </p>
+          </div>
+
+          <div class="docs-grid">
+            <a
+              class="card doc-card"
+              href="https://github.com/miru-community/.github/blob/main/docs/getting-started.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="icon-container tone-primary">
+                <svg class="ico" aria-hidden="true"><use href="#i-spark" /></svg>
+              </span>
+              <h3 data-i18n="docs.start.title">快速开始</h3>
+              <p data-i18n="docs.start.body">
+                下载安装、Android 架构选择、首次配置扩展与从源码运行。
+              </p>
+              <span class="text-link">
+                <span data-i18n="docs.link">阅读文档</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card doc-card"
+              href="https://github.com/miru-community/.github/blob/main/docs/extensions.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="icon-container tone-secondary">
+                <svg class="ico" aria-hidden="true"><use href="#i-code" /></svg>
+              </span>
+              <h3 data-i18n="docs.extensions.title">扩展系统</h3>
+              <p data-i18n="docs.extensions.body">
+                扩展仓库、在线与本地安装，以及扩展开发契约与本地测试。
+              </p>
+              <span class="text-link">
+                <span data-i18n="docs.link">阅读文档</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card doc-card"
+              href="https://github.com/miru-community/.github/blob/main/docs/player.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="icon-container tone-tertiary">
+                <svg class="ico" aria-hidden="true"><use href="#i-play" /></svg>
+              </span>
+              <h3 data-i18n="docs.player.title">播放器指南</h3>
+              <p data-i18n="docs.player.body">控制栏、手势操作、HUD 反馈、画面比例与锁定说明。</p>
+              <span class="text-link">
+                <span data-i18n="docs.link">阅读文档</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card doc-card"
+              href="https://github.com/miru-community/.github/blob/main/docs/development.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="icon-container tone-secondary">
+                <svg class="ico" aria-hidden="true"><use href="#i-monitor" /></svg>
+              </span>
+              <h3 data-i18n="docs.dev.title">开发指南</h3>
+              <p data-i18n="docs.dev.body">技术栈、项目结构、国际化、集成测试与发布流程。</p>
+              <span class="text-link">
+                <span data-i18n="docs.link">阅读文档</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card doc-card"
+              href="https://github.com/miru-community/.github/blob/main/docs/faq.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="icon-container tone-primary">
+                <svg class="ico" aria-hidden="true"><use href="#i-search" /></svg>
+              </span>
+              <h3 data-i18n="docs.faq.title">常见问题</h3>
+              <p data-i18n="docs.faq.body">
+                安装包选择、封面不显示、扩展失效、播放与构建问题。
+              </p>
+              <span class="text-link">
+                <span data-i18n="docs.link">阅读文档</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+
+            <a
+              class="card doc-card"
+              href="https://github.com/miru-community/.github/blob/main/docs/contributing.md"
+              target="_blank"
+              rel="noopener"
+            >
+              <span class="icon-container tone-tertiary">
+                <svg class="ico" aria-hidden="true"><use href="#i-shield" /></svg>
+              </span>
+              <h3 data-i18n="docs.contributing.title">参与贡献</h3>
+              <p data-i18n="docs.contributing.body">
+                仓库分工、Issue 与 Pull Request 流程、扩展投稿与协议说明。
+              </p>
+              <span class="text-link">
+                <span data-i18n="docs.link">阅读文档</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta-section">
+        <div class="container">
+          <div class="cta-card">
+            <div>
+              <p class="eyebrow" data-i18n="cta.eyebrow">社区</p>
+              <h2 data-i18n="cta.title">一个由社区维护的开源项目</h2>
+              <p data-i18n="cta.body">
+                欢迎提交 Issue、改进代码、完善文档，或为扩展仓库贡献新的脚本。主应用遵循 GPL-3.0，扩展仓库遵循
+                MIT。
+              </p>
+            </div>
+            <div class="actions">
+              <a
+                class="btn filled-btn"
+                href="https://github.com/miru-community"
+                target="_blank"
+                rel="noopener"
+              >
+                <span data-i18n="cta.github">前往 GitHub</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg>
+              </a>
+              <a
+                class="btn outlined-btn"
+                href="https://github.com/miru-community/miru-app/issues"
+                target="_blank"
+                rel="noopener"
+                data-i18n="cta.report"
+                >反馈问题</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="回到 Miru 首页" data-i18n-aria-label="footer.home">
+            <img src="assets/logo.png" alt="" width="34" height="34" />
+            <span>Miru</span>
+          </a>
+          <p data-i18n="footer.tagline">
+            基于 Flutter 的跨平台影视聚合播放器，上游 miru-project/miru-app 的社区维护分支。
+          </p>
+          <p class="footer-disclaimer" data-i18n="footer.disclaimer">
+            本站与主应用不托管任何影视内容，扩展脚本仅用于解析第三方站点公开信息。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.projects">项目</h3>
+          <ul>
+            <li>
+              <a href="https://github.com/miru-community/miru-app" target="_blank" rel="noopener">miru-app</a>
+            </li>
+            <li>
+              <a href="https://github.com/miru-community/repo" target="_blank" rel="noopener" data-i18n="footer.extRepo"
+                >扩展仓库</a
+              >
+            </li>
+            <li>
+              <a href="https://github.com/miru-community/.github" target="_blank" rel="noopener">.github</a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/miru-community/miru-app/releases/latest"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.latest"
+                >下载最新版</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.docs">文档</h3>
+          <ul>
+            <li>
+              <a
+                href="https://github.com/miru-community/.github/blob/main/docs/getting-started.md"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.start"
+                >快速开始</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://github.com/miru-community/.github/blob/main/docs/extensions.md"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.extensions"
+                >扩展系统</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://github.com/miru-community/.github/blob/main/docs/player.md"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.player"
+                >播放器</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://github.com/miru-community/.github/blob/main/docs/faq.md"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.faq"
+                >常见问题</a
+              >
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.community">社区</h3>
+          <ul>
+            <li>
+              <a
+                href="https://github.com/miru-community/miru-app/issues"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.issues"
+                >问题反馈</a
+              >
+            </li>
+            <li>
+              <a href="https://github.com/miru-community/miru-app/discussions" target="_blank" rel="noopener"
+                >Discussions</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://github.com/miru-project/miru-app"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.upstream"
+                >上游项目</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://github.com/miru-community/.github/blob/main/docs/disclaimer.md"
+                target="_blank"
+                rel="noopener"
+                data-i18n="footer.disclaimerLink"
+                >免责声明</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <span data-i18n="footer.copyright">© Miru Community · 主应用 GPL-3.0 · 扩展仓库 MIT</span>
+        <a class="back-top" href="#top" data-i18n="footer.backTop">回到顶部 ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>
